@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum KycStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  PURCHASE
+  EARNING
+  WITHDRAWAL
+  REFERRAL_BONUS
+  ACHIEVEMENT_REWARD
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+enum ChipTier {
+  NANO
+  EMBEDDED
+  COGNITIVE
+  NEURAL
+}
+
+model User {
+  id            String    @id @default(cuid())
+  walletAddress String    @unique
+  username      String?
+  email         String?   @unique
+  avatar        String?
+  role          UserRole  @default(USER)
+  level         Int       @default(1)
+  kycStatus     KycStatus @default(NOT_SUBMITTED)
+  
+  referralCode  String    @unique @default(cuid())
+  referredById  String?
+  referredBy    User?     @relation("Referrals", fields: [referredById], references: [id])
+  referrals     User[]    @relation("Referrals")
+  
+  totalEarnings Float     @default(0)
+  totalWithdrawn Float    @default(0)
+  
+  chips         UserChip[]
+  transactions  Transaction[]
+  achievements  UserAchievement[]
+  notifications Notification[]
+  supportTickets SupportTicket[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([walletAddress])
+  @@index([referralCode])
+}
+
+model QuantumChip {
+  id           String   @id @default(cuid())
+  name         String
+  tier         ChipTier
+  price        Float
+  currency     String   @default("ETH")
+  hashPower    Float
+  energyOutput Float
+  description  String
+  features     String[]
+  active       Boolean  @default(true)
+  
+  userChips    UserChip[]
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model UserChip {
+  id         String      @id @default(cuid())
+  userId     String
+  chipId     String
+  txHash     String?
+  active     Boolean     @default(true)
+  activatedAt DateTime   @default(now())
+  
+  user       User        @relation(fields: [userId], references: [id])
+  chip       QuantumChip @relation(fields: [chipId], references: [id])
+  
+  @@index([userId])
+  @@index([chipId])
+}
+
+model Transaction {
+  id        String            @id @default(cuid())
+  userId    String
+  type      TransactionType
+  amount    Float
+  currency  String            @default("ETH")
+  status    TransactionStatus @default(PENDING)
+  txHash    String?
+  metadata  Json?
+  
+  user      User              @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  icon        String
+  reward      Float
+  criteria    Json
+  
+  userAchievements UserAchievement[]
+  
+  createdAt   DateTime @default(now())
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  
+  user          User        @relation(fields: [userId], references: [id])
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+  
+  @@unique([userId, achievementId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String
+  subject   String
+  message   String
+  status    String   @default("open")
+  priority  String   @default("medium")
+  
+  user      User     @relation(fields: [userId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([status])
+}
+
+model SystemConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value Json
+  
+  updatedAt DateTime @updatedAt
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  active    Boolean  @default(true)
+  priority  Int      @default(0)
+  
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+}
