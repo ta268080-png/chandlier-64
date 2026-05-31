@@ -51,7 +51,8 @@ const config: Config = {
         'float': 'float 6s ease-in-out infinite',
         'glow': 'glow 2s ease-in-out infinite alternate',
         'energy-flow': 'energyFlow 3s linear infinite',
-        'scan-line': 'scanLine 4s linear infinite',
+        'scan-line': 'scanLine 6s linear infinite',
+        'shimmer': 'shimmer 2s linear infinite',
       },
       keyframes: {
         float: {
@@ -70,6 +71,10 @@ const config: Config = {
           '0%': { transform: 'translateY(-100%)' },
           '100%': { transform: 'translateY(100vh)' },
         },
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -82,9 +87,15 @@ const config: Config = {
         'purple-glow': '0 0 30px rgba(124, 77, 255, 0.3), 0 0 60px rgba(124, 77, 255, 0.1)',
         'gold-glow': '0 0 30px rgba(255, 213, 79, 0.3), 0 0 60px rgba(255, 213, 79, 0.1)',
         'glass': '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+        'glass-lg': '0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.03)',
       },
       backdropBlur: {
         'glass': '20px',
+        'glass-lg': '30px',
+      },
+      transitionTimingFunction: {
+        'premium': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'bounce-in': 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
       },
     },
   },
